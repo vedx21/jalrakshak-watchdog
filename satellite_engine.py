@@ -340,7 +340,7 @@ def analyze_waterbody(lat, lon, old_dates="2021-11", new_dates="2026-11"):
         "Max Width (m)": int(round(max_w_m)),
         "Shrinkage (%)": round(shrink, 1),
         "Algae (NDCI)": round(algae_v, 3),
-        "_center_xy":_center_xy,
+        "_center_xy":center_xy,
     })
 
     wbs.sort(key=lambda x: x["Area (m2)"], reverse=True)
