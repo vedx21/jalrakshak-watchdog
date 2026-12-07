@@ -184,5 +184,5 @@ if st.button("🚀 Scan Waterbody", type="primary", disabled=not valid_coords):
                         alpha=0.9,
                     ),
                 )
-    
-       st.pyplot(fig)
+  
+    st.pyplot(fig)
