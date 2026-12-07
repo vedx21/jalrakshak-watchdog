@@ -141,5 +141,48 @@ if st.button("🚀 Scan Waterbody", type="primary", disabled=not valid_coords):
     axes[2].set_title("Algal Density (NDCI)")
     axes[2].axis("off")
     plt.colorbar(im, ax=axes[2], fraction=0.046, pad=0.04)
-
-    st.pyplot(fig)
+    px, py = res.get("pin_xy", (None, None))
+        for idx_ax, ax in enumerate(axes):
+            for label_txt, (cx, cy) in res.get("wb_centers", []):
+              ax.text(
+                  cx,
+                  cy,
+                  label_txt,
+                  color="white",
+                  fontsize=8,
+                  fontweight="bold",
+                  ha="center",
+                  va="center",
+                  bbox=dict(
+                      boxstyle="round,pad=0.2", fc="black", ec="white", alpha=0.65
+                  ),
+              )
+            if px is not None and py is not None:
+              ax.plot(
+                  px,
+                  py,
+                  marker="*",
+                  markersize=13,
+                  color="#FFD700",
+                  markeredgecolor="black",
+                  markeredgewidth=1.2,
+              )
+              if idx_ax == 1:
+                ax.annotate(
+                    "Your Pin",
+                    xy=(px, py),
+                    xytext=(0, -14),
+                    textcoords="offset points",
+                    ha="center",
+                    fontsize=8,
+                    fontweight="bold",
+                    color="black",
+                    bbox=dict(
+                        boxstyle="round,pad=0.2",
+                        fc="#FFD700",
+                        ec="black",
+                        alpha=0.9,
+                    ),
+                )
+    
+       st.pyplot(fig)
