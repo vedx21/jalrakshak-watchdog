@@ -118,12 +118,12 @@ def rasterize_polygon(poly, grid_size=240, natural_shoreline=True, target_lat=No
       111320.0 * math.cos(lat_mid)
   )
   mpp = width_meters / grid_size
-    if target_lat is not None and target_lon is not None:
-        px = np.clip(((target_lon - (min_lon - pad_lon)) / ((max_lon + pad_lon) - (min_lon - pad_lon))) * (grid_size - 1), 0, grid_size - 1)
-        py = np.clip((((max_lat + pad_lat) - target_lat) / ((max_lat + pad_lat) - (min_lat - pad_lat))) * (grid_size - 1), 0, grid_size - 1)
-        pin_xy = (float(px), float(py))
-    else:
-        pin_xy = (grid_size / 2.0, grid_size / 2.0)
+  if target_lat is not None and target_lon is not None:
+    px = np.clip(((target_lon - (min_lon - pad_lon)) / ((max_lon + pad_lon) - (min_lon - pad_lon))) * (grid_size - 1), 0, grid_size - 1)
+    py = np.clip((((max_lat + pad_lat) - target_lat) / ((max_lat + pad_lat) - (min_lat - pad_lat))) * (grid_size - 1), 0, grid_size - 1)
+    pin_xy = (float(px), float(py))
+  else:
+    pin_xy = (grid_size / 2.0, grid_size / 2.0)
   if natural_shoreline:
     y, x = np.ogrid[0:grid_size, 0:grid_size]
     tex = 0.11 * np.sin(x / 3.8) * np.cos(y / 3.8) + 0.07 * np.sin(
