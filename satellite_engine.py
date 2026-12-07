@@ -343,7 +343,7 @@ def analyze_waterbody(lat, lon, old_dates="2021-11", new_dates="2026-11"):
         "center_xy": center_xy,
     })
 
-     wbs.sort(key=lambda x: x["Area (m2)"], reverse=True)
+  wbs.sort(key=lambda x: x["Area (m2)"], reverse=True)
   centers = []
   for i, item in enumerate(wbs, start=1):
     item["Waterbody"] = f"Waterbody #{i}"
