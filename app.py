@@ -1,3 +1,4 @@
+import re
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -9,6 +10,52 @@ st.set_page_config(page_title="JalRakshak", layout="wide")
 st.title("🛰️ JalRakshak: Satellite Waterbody Monitor")
 st.write("Encroachment & algal bloom early-warning prototype.")
 
+
+def parse_single_coord(text):
+  """Converts DMS (e.g., 26°15'41.26"N) or Decimal (e.g., 26.2615° N or -26.2615) to float."""
+  text = text.strip().upper()
+  hemi = None
+  for h in ["N", "S", "E", "W"]:
+    if h in text:
+      hemi = h
+      break
+
+  nums = [float(x) for x in re.findall(r"[-+]?\d*\.?\d+", text)]
+  if not nums:
+    raise ValueError("No numbers found")
+
+  val = abs(nums[0])
+  if len(nums) >= 2:
+    val += nums[1] / 60.0
+  if len(nums) >= 3:
+    val += nums[2] / 3600.0
+
+  if hemi in ["S", "W"] or (hemi is None and nums[0] < 0):
+    val = -val
+  return val
+
+
+def parse_coordinates(raw_input):
+  """Parses combined Google Earth / Google Maps coordinate strings into (lat, lon)."""
+  cleaned = raw_input.strip()
+  if "," in cleaned:
+    parts = [p.strip() for p in cleaned.split(",") if p.strip()]
+    if len(parts) == 2:
+      return parse_single_coord(parts[0]), parse_single_coord(parts[1])
+
+  match = re.match(r"^(.+?[NSns])\s+(.+)$", cleaned)
+  if match:
+    return parse_single_coord(match.group(1)), parse_single_coord(
+        match.group(2)
+    )
+
+  parts = cleaned.split()
+  if len(parts) == 2:
+    return parse_single_coord(parts[0]), parse_single_coord(parts[1])
+
+  raise ValueError("Invalid coordinate format")
+
+
 LAKES = {
     "Tighra Dam (Gwalior)": (26.2155, 78.0065),
     "Ramaua Dam (Gwalior)": (26.1558, 78.2215),
@@ -19,15 +66,34 @@ LAKES = {
 
 choice = st.selectbox("Select Waterbody:", list(LAKES.keys()))
 
+lat, lon = None, None
+valid_coords = True
+
 if choice == "Custom Coordinates":
-  c1, c2 = st.columns(2)
-  lat = c1.number_input("Latitude:", value=26.1558, format="%.4f")
-  lon = c2.number_input("Longitude:", value=78.2215, format="%.4f")
+  raw_coords = st.text_input(
+      "Paste Coordinates (Google Earth DMS or Google Maps Decimal):",
+      value="26°15'41.26\"N 77°49'42.18\"E",
+      help=(
+          "Supports Google Earth (e.g. 26°15'41.26\"N 77°49'42.18\"E) or"
+          " Google Maps (e.g. 26.2615, 77.8284)"
+      ),
+  )
+  try:
+    lat, lon = parse_coordinates(raw_coords)
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+      raise ValueError("Out of bounds")
+    st.caption(f"✅ Converted Decimal Coordinates: **{lat:.6f}° N, {lon:.6f}° E**")
+  except Exception:
+    valid_coords = False
+    st.error(
+        "⚠️ Could not read coordinates. Try formats like `26°15'41.26\"N"
+        " 77°49'42.18\"E` or `26.1558, 78.2215`."
+    )
 else:
   lat, lon = LAKES[choice]
   st.caption(f"Coordinates: {lat}° N, {lon}° E")
 
-if st.button("🚀 Scan Waterbody", type="primary"):
+if st.button("🚀 Scan Waterbody", type="primary", disabled=not valid_coords):
   with st.spinner("Scanning Sentinel-2 spectral bands..."):
     res = analyze_waterbody(lat=lat, lon=lon)
 
