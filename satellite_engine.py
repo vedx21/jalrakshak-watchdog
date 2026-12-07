@@ -139,14 +139,25 @@ def fetch_exact_water_mask_from_tiles(lat, lon, zoom=14):
   frac_x = ((lon + 180.0) / 360.0 * n) - xtile
   frac_y = ((1.0 - math.asinh(math.tan(lat_rad)) / math.pi) / 2.0 * n) - ytile
 
-  headers = {"User-Agent": "JalRakshak-Student-Project/1.0"}
+    headers = {
+      "User-Agent": (
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+      )
+  }
   sources = [
-      ("OSM", "https://" + "tile.openstreetmap.org/" + "{z}/{x}/{y}.png"),
       (
           "Carto",
-          "https://"
-          + "https://cartocdn.com"
-          + "{z}/{x}/{y}.png",
+          "https://a.basemaps.cartocdn.com"
+          + "/rastertiles/voyager/{z}/{x}/{y}.png",
+      ),
+      (
+          "ESRI",
+          "https://server.arcgisonline.com"
+          + "/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+      ),
+      (
+          "OSM",
+          "https://tile.openstreetmap.org" + "/{z}/{x}/{y}.png",
       ),
   ]
   mpp = (156543.03392 * math.cos(lat_rad)) / (2.0**zoom)
