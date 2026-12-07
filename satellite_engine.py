@@ -340,15 +340,17 @@ def analyze_waterbody(lat, lon, old_dates="2021-11", new_dates="2026-11"):
         "Max Width (m)": int(round(max_w_m)),
         "Shrinkage (%)": round(shrink, 1),
         "Algae (NDCI)": round(algae_v, 3),
-        "center_xy":center_xy,
+        "center_xy": center_xy,
     })
 
-    wbs.sort(key=lambda x: x["Area (m2)"], reverse=True)
-    centers = []
-    for i, item in enumerate(wbs, start=1):
-        item["Waterbody"] = f"Waterbody #{i}"
-        centers.append((f"#{i}", item.pop("center_xy")))
-
+     wbs.sort(key=lambda x: x["Area (m2)"], reverse=True)
+  centers = []
+  for i, item in enumerate(wbs, start=1):
+    item["Waterbody"] = f"Waterbody #{i}"
+    c_xy = item.pop("center_xy", None)
+    if c_xy is not None:
+      centers.append((f"#{i}", c_xy))
+        
   tot_old = int(np.sum(old_mask))
   tot_new = int(np.sum(new_mask))
   ov_shrink = ((tot_old - tot_new) / tot_old) * 100 if tot_old > 0 else 0.0
