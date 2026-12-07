@@ -142,7 +142,7 @@ if st.button("🚀 Scan Waterbody", type="primary", disabled=not valid_coords):
     axes[2].axis("off")
     plt.colorbar(im, ax=axes[2], fraction=0.046, pad=0.04)
     px, py = res.get("pin_xy", (None, None))
-        for idx_ax, ax in enumerate(axes):
+    for idx_ax, ax in enumerate(axes):
             for label_txt, (cx, cy) in res.get("wb_centers", []):
               ax.text(
                   cx,
