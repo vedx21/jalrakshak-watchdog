@@ -144,7 +144,7 @@ def fetch_exact_water_mask_from_tiles(lat, lon, zoom=14):
   frac_x = ((lon + 180.0) / 360.0 * n) - xtile
   frac_y = ((1.0 - math.asinh(math.tan(lat_rad)) / math.pi) / 2.0 * n) - ytile
 
-    headers = {
+  headers = {
       "User-Agent": (
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
       )
