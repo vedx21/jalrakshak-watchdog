@@ -151,18 +151,14 @@ def fetch_exact_water_mask_from_tiles(lat, lon, zoom=14):
   }
   sources = [
       (
-          "Carto",
-          "https://a.basemaps.cartocdn.com"
-          + "/rastertiles/voyager/{z}/{x}/{y}.png",
-      ),
-      (
           "ESRI",
-          "https://server.arcgisonline.com"
+          "https://"
+          + "server.arcgisonline.com"
           + "/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
       ),
       (
           "OSM",
-          "https://tile.openstreetmap.org" + "/{z}/{x}/{y}.png",
+          "https://" + "tile.openstreetmap.org" + "/{z}/{x}/{y}.png",
       ),
   ]
   mpp = (156543.03392 * math.cos(lat_rad)) / (2.0**zoom)
@@ -194,7 +190,7 @@ def fetch_exact_water_mask_from_tiles(lat, lon, zoom=14):
       pin_xy = (float(cx - x0), float(cy - y0))
 
       rc, gc, bc = crop[:, :, 0], crop[:, :, 1], crop[:, :, 2]
-      wmask = (bc > rc + 0.03) & (bc > 0.45)
+      wmask = (bc > rc + 0.12) & (bc > 0.60)
 
       if np.sum(wmask) < 35 and zoom == 14:
         return fetch_exact_water_mask_from_tiles(lat, lon, zoom=16)
